@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FDE AI 系統架構讀書會</title>
+<meta name="description" content="給前後端工程師的 AI Agent 系統設計讀書會：隔週一次、共 12 場，以 Stanford CS329Z 為核心閱讀。">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{color:var(--accent)}
+button{font-family:inherit}
+</style>
+<style>html{scroll-behavior:smooth}</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript><p style="font-family:sans-serif;padding:24px">這個網站需要啟用 JavaScript 才能顯示內容。</p></noscript>
+
+<!-- 頁面內容（模板）：要改文字或樣式，直接改這一段 -->
+<script type="text/x-dc-template" id="tpl">
+<div style="--bg:{{t.bg}};--surface:{{t.surface}};--ink:{{t.ink}};--sub:{{t.sub}};--muted:{{t.muted}};--line:{{t.line}};--rule:{{t.rule}};--accent:{{t.accent}};--accent-ink:{{t.accentInk}};--bar:{{t.bar}};--bar-ink:{{t.barInk}};--r:{{t.radius}};--lab:{{t.lab}};background:var(--bg);color:var(--ink);font-family:Inter,'Noto Sans TC',sans-serif;line-height:1.65">
+
+  <div style="background:var(--bar);color:var(--bar-ink);font-size:13px;text-align:center;padding:10px 16px">隔週一次 · 每次 90–120 分鐘 · 共 12 場</div>
+
+  <div style="max-width:1120px;margin:0 auto;padding:0 40px">
+    <div style="display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--line)">
+      <a href="#top" style="font-weight:600;font-size:16px;text-decoration:none">FDE AI 系統架構讀書會</a>
+      <div style="display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;font-size:14px">
+        <a href="#about" style="text-decoration:none">關於</a>
+        <a href="#flow" style="text-decoration:none">運作方式</a>
+        <a href="#sessions" style="text-decoration:none">12 場讀書會</a>
+        <a href="#resources" style="text-decoration:none">學習資源</a>
+        <a href="https://github.com/chilinglee/FDE_Study_Group" target="_blank" rel="noopener" style="text-decoration:none">GitHub</a>
+        <button onClick="{{toggleTheme}}" aria-pressed="{{dark}}" style="font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 16px;min-height:44px;cursor:pointer">{{themeLabel}}</button>
+      </div>
+    </div>
+
+    <div id="top" style="padding:96px 0 72px;display:flex;flex-direction:column;gap:28px;max-width:780px">
+      <div style="font-family:var(--lab);font-size:13px;letter-spacing:.08em;color:var(--muted)">FORWARD DEPLOYED ENGINEER · AI CONSULTANT</div>
+      <h1 style="margin:0;font-size:60px;line-height:1.14;font-weight:700;letter-spacing:-.02em">FDE × AI Agent 讀書會</h1>
+      <p style="margin:0;font-size:18px;color:var(--sub);text-wrap:pretty">給前後端工程師的 AI Agent 系統設計讀書會。用 Web 架構的視角，一起讀完 Stanford CS329Z，搞懂 Agent、RAG、MCP 與評估體系怎麼走進企業系統。</p>
+      <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
+        <a href="#sessions" style="display:inline-block;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-size:15px;font-weight:600;padding:14px 28px;border-radius:var(--r)">查看 12 場讀書會</a>
+        <a href="https://github.com/chilinglee/FDE_Study_Group" target="_blank" rel="noopener" style="display:inline-block;color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;padding:13px 28px;border:1px solid var(--ink);border-radius:var(--r)">GitHub Repo</a>
+        <span style="font-size:14px;color:var(--muted)">認真準備，輕鬆交流</span>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));border-top:1px solid var(--rule);border-bottom:1px solid var(--line)">
+      <div style="padding:28px 0"><div style="font-size:36px;font-weight:700;letter-spacing:-.02em">12</div><div style="font-size:14px;color:var(--muted)">場讀書會</div></div>
+      <div style="padding:28px 0"><div style="font-size:36px;font-weight:700;letter-spacing:-.02em">隔週</div><div style="font-size:14px;color:var(--muted)">每兩週一次</div></div>
+      <div style="padding:28px 0"><div style="font-size:36px;font-weight:700;letter-spacing:-.02em">90–120</div><div style="font-size:14px;color:var(--muted)">分鐘 / 每場</div></div>
+      <div style="padding:28px 0"><div style="font-size:36px;font-weight:700;letter-spacing:-.02em">約 6</div><div style="font-size:14px;color:var(--muted)">個月完整走完</div></div>
+    </div>
+
+    <div id="about" style="padding:96px 0 0">
+      <div style="font-family:var(--lab);font-size:12px;letter-spacing:.08em;color:var(--accent)">ABOUT</div>
+      <h2 style="margin:8px 0 32px;font-size:36px;font-weight:700;letter-spacing:-.01em">關於這個讀書會</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:32px">
+        <div style="border-top:1px solid var(--rule);padding-top:16px"><div style="font-weight:600;margin-bottom:8px">適合誰</div><div style="font-size:15px;color:var(--sub)">具備前後端工程背景，想轉型或拓展 Forward Deployed Engineer（FDE）與 AI Consultant 視野的夥伴。</div></div>
+        <div style="border-top:1px solid var(--rule);padding-top:16px"><div style="font-weight:600;margin-bottom:8px">要聊什麼</div><div style="font-size:15px;color:var(--sub)">跳脫「單純呼叫 API」，以工程師熟悉的系統設計思維，探索複合式 AI 系統、Agentic Workflow、企業級 RAG / Tool / MCP 整合、評估體系（Evals）與生產級導入思維。</div></div>
+        <div style="border-top:1px solid var(--rule);padding-top:16px"><div style="font-weight:600;margin-bottom:8px">怎麼讀</div><div style="font-size:15px;color:var(--sub)">以 Stanford CS329Z 為核心閱讀，搭配 Chip Huyen 的《AI Engineering》與 CMU 11-768 作為選讀，也推薦開源的 <a href="https://github.com/bohr109/cs329z-learning-notes" target="_blank" rel="noopener">cs329z-learning-notes</a> 學習筆記。每次先在 GitHub Issue 留下想法，再來現場交流。</div></div>
+      </div>
+    </div>
+
+    <div id="flow" style="padding:112px 0 0">
+      <div style="font-family:var(--lab);font-size:12px;letter-spacing:.08em;color:var(--accent)">HOW IT WORKS</div>
+      <h2 style="margin:8px 0 16px;font-size:36px;font-weight:700;letter-spacing:-.01em">運作方式</h2>
+      <p style="margin:0 0 40px;font-size:16px;color:var(--sub);max-width:680px;text-wrap:pretty">讀書會採用 RFC / Issue-Driven 的輕鬆協作模式：讀書會前在 Issue 提問，當天三個環節，讀書會後在 Issue 回顧。</p>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden">
+        <div style="background:var(--surface);padding:18px 20px"><div style="font-family:var(--lab);font-size:12px;color:var(--muted)">讀書會前</div><div style="font-weight:600">閱讀與提問</div></div>
+        <div style="background:var(--surface);padding:18px 20px"><div style="font-family:var(--lab);font-size:12px;color:var(--muted)">25–30 分鐘</div><div style="font-weight:600">① 導讀</div></div>
+        <div style="background:var(--surface);padding:18px 20px"><div style="font-family:var(--lab);font-size:12px;color:var(--muted)">25–30 分鐘</div><div style="font-weight:600">② 交流討論</div></div>
+        <div style="background:var(--surface);padding:18px 20px"><div style="font-family:var(--lab);font-size:12px;color:var(--muted)">25–30 分鐘</div><div style="font-weight:600">③ Architecture Jam</div></div>
+        <div style="background:var(--surface);padding:18px 20px"><div style="font-family:var(--lab);font-size:12px;color:var(--muted)">讀書會後</div><div style="font-weight:600">回顧</div></div>
+      </div>
+
+      <div style="margin-top:28px;display:flex;flex-wrap:wrap;gap:12px"><button onClick="{{expandAll}}" style="font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 16px;min-height:44px;cursor:pointer">全部展開</button><button onClick="{{collapseAll}}" style="font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 16px;min-height:44px;cursor:pointer">全部收合</button></div>
+
+      <div style="margin-top:16px;border-top:1px solid var(--rule)">
+        <div style="display:flex;flex-wrap:wrap;gap:24px 56px;padding:40px 0;border-bottom:1px solid var(--line)">
+          <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:6px">
+            <div style="font-family:var(--lab);font-size:12px;color:var(--accent)">BEFORE</div>
+            <h3 style="margin:0;font-size:24px;font-weight:700">讀書會前：閱讀與提問</h3>
+            <div style="font-size:14px;color:var(--muted)">讀書會前 48 小時</div>
+            <div style="font-size:15px;color:var(--sub);margin-top:6px">讀材料、在 Issue 留下至少 1 個思考或疑問；上一場導讀者公布 Jam 題目。</div>
+            <div style="margin-top:4px"><button onClick="{{flow.t0}}" aria-expanded="{{flow.o0}}" style="font-size:14px;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--ink);padding:10px 0;min-height:44px;cursor:pointer">{{flow.l0}}</button></div>
+          </div>
+          <sc-if value="{{flow.o0}}" hint-placeholder-val="{{ false }}">
+          <div style="flex:2 1 460px;display:flex;flex-direction:column;gap:18px;min-width:0">
+            <div><div style="font-weight:600;margin-bottom:6px">流程細節</div>
+              <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--sub)">
+                <li><strong style="color:var(--ink)">本場導讀者：</strong>準備簡報，整理當次 CS329Z 的核心架構概念。</li>
+                <li><strong style="color:var(--ink)">上一場導讀者：</strong>在該週 GitHub Issue 公布 Architecture Jam 題目（詳見環節 ③）。</li>
+              </ul></div>
+            <div><div style="font-weight:600;margin-bottom:6px">成員怎麼參與</div>
+              <div style="font-size:15px;color:var(--sub);margin-bottom:8px">閱讀當次必看材料，並在該週 GitHub Issue 留言，分享至少 1 個思考或疑問。建議從兩個角度切入：</div>
+              <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--sub)">
+                <li><strong style="color:var(--ink)">工程架構題：</strong>以既有 Web / Backend 架構（API、DB、Cache、Queue），思考這項技術如何串接？有何技術瓶頸？</li>
+                <li><strong style="color:var(--ink)">實務應用題：</strong>如果要把這項技術包裝成一個功能或產品給企業客戶，最大的痛點或成本會在何處？</li>
+                <li><strong style="color:var(--ink)">AI 輔助（鼓勵，非必須）：</strong>歡迎用 AI 輔助閱讀、整理材料，並在 Issue 簡述你的做法。</li>
+              </ul></div>
+          </div>
+          </sc-if>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:24px 56px;padding:40px 0;border-bottom:1px solid var(--line)">
+          <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:6px">
+            <div style="font-family:var(--lab);font-size:12px;color:var(--accent)">STEP 01</div>
+            <h3 style="margin:0;font-size:24px;font-weight:700">① 導讀</h3>
+            <div style="font-size:14px;color:var(--muted)">25–30 分鐘 · 主持人：本場導讀者</div>
+            <div style="font-size:15px;color:var(--sub);margin-top:6px">導讀者用簡報整理核心架構概念，成員聆聽並記下疑問。</div>
+            <div style="margin-top:4px"><button onClick="{{flow.t1}}" aria-expanded="{{flow.o1}}" style="font-size:14px;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--ink);padding:10px 0;min-height:44px;cursor:pointer">{{flow.l1}}</button></div>
+          </div>
+          <sc-if value="{{flow.o1}}" hint-placeholder-val="{{ false }}">
+          <div style="flex:2 1 460px;display:flex;flex-direction:column;gap:18px;min-width:0">
+            <div><div style="font-weight:600;margin-bottom:6px">流程細節</div>
+              <div style="font-size:15px;color:var(--sub)">以簡報整理當次 CS329Z 核心架構概念，聚焦在三個面向：「系統流程圖」、「前後端架構對比」以及「實務導入挑戰」。</div></div>
+            <div><div style="font-weight:600;margin-bottom:6px">成員怎麼參與</div>
+              <div style="font-size:15px;color:var(--sub)">聆聽並記下疑問；聽不懂或有想法，隨時舉手插話也沒問題。太長的討論先記下來，留到下一個環節。</div></div>
+          </div>
+          </sc-if>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:24px 56px;padding:40px 0;border-bottom:1px solid var(--line)">
+          <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:6px">
+            <div style="font-family:var(--lab);font-size:12px;color:var(--accent)">STEP 02</div>
+            <h3 style="margin:0;font-size:24px;font-weight:700">② 交流討論</h3>
+            <div style="font-size:14px;color:var(--muted)">25–30 分鐘 · 主持人：本場導讀者</div>
+            <div style="font-size:15px;color:var(--sub);margin-top:6px">從暖場開始，圍繞 Issue 上的問題，交流 Web 經驗對照。</div>
+            <div style="margin-top:4px"><button onClick="{{flow.t2}}" aria-expanded="{{flow.o2}}" style="font-size:14px;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--ink);padding:10px 0;min-height:44px;cursor:pointer">{{flow.l2}}</button></div>
+          </div>
+          <sc-if value="{{flow.o2}}" hint-placeholder-val="{{ false }}">
+          <div style="flex:2 1 460px;display:flex;flex-direction:column;gap:18px;min-width:0">
+            <div><div style="font-weight:600;margin-bottom:6px">流程細節</div>
+              <ol style="margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--sub)">
+                <li><strong style="color:var(--ink)">暖場（約 5 分鐘，自願）：</strong>每人一句「這次最有感或最困惑的一點」，也歡迎順便分享這次怎麼用 AI 讀材料。</li>
+                <li>整理大家在 Issue 留下的問題與想法，挑出具代表性的幾題（建議 3～5 題）。</li>
+                <li>依序請提問者簡述背景，再開放大家回應。</li>
+                <li>導讀者從課程內容補充觀點，並引導討論回到架構取捨。</li>
+              </ol></div>
+            <div><div style="font-weight:600;margin-bottom:6px">成員怎麼參與</div>
+              <div style="font-size:15px;color:var(--sub)">提問者說明自己的疑問與想法；其他人分享過去前端、後端或既有系統的經驗對照。也可以提出臨時想到的問題一起討論。</div></div>
+          </div>
+          </sc-if>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:24px 56px;padding:40px 0;border-bottom:1px solid var(--line)">
+          <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:6px">
+            <div style="font-family:var(--lab);font-size:12px;color:var(--accent)">STEP 03</div>
+            <h3 style="margin:0;font-size:24px;font-weight:700">③ Architecture Jam</h3>
+            <div style="font-size:14px;color:var(--muted)">25–30 分鐘 · 主持人：上一場導讀者（協助出題與主持）</div>
+            <div style="font-size:14px;color:var(--muted)">本場導讀者擔任課程內容的諮詢角色，可補充說明，但不主導討論。</div>
+            <div style="font-size:15px;color:var(--sub);margin-top:6px">上一場導讀者出題並主持，大家用 Web 工程師的角度討論取捨。</div>
+            <div style="margin-top:4px"><button onClick="{{flow.t3}}" aria-expanded="{{flow.o3}}" style="font-size:14px;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--ink);padding:10px 0;min-height:44px;cursor:pointer">{{flow.l3}}</button></div>
+          </div>
+          <sc-if value="{{flow.o3}}" hint-placeholder-val="{{ false }}">
+          <div style="flex:2 1 460px;display:flex;flex-direction:column;gap:18px;min-width:0">
+            <div><div style="font-weight:600;margin-bottom:6px">出題</div>
+              <div style="font-size:15px;color:var(--sub)">上一場導讀者於讀書會前 48 小時，在 Issue 公布一個開放式架構情境，可從成員留言的「實務應用題」或各 Session 的「Jam 範例」中挑選或改寫；本場導讀者可協助確認題目是否切題。</div>
+              <div style="font-size:15px;color:var(--sub);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-top:10px">範例：如果要為電商系統接上 MCP Server，驗證與授權與 Session 狀態該怎麼設計？</div></div>
+            <div><div style="font-weight:600;margin-bottom:6px">流程細節（建議節奏）</div>
+              <ol style="margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--sub)">
+                <li>約 5 分鐘：說明情境與限制條件。</li>
+                <li>15～20 分鐘：自由討論，主持人負責控制時間、點名、整理取捨（Trade-offs）。</li>
+                <li>約 3～5 分鐘：主持人以 3 句話回顧共識與分歧。</li>
+              </ol></div>
+            <div><div style="font-weight:600;margin-bottom:6px">成員怎麼參與</div>
+              <div style="font-size:15px;color:var(--sub)">大家以 Web 工程師的角度一起腦力激盪，沒有標準答案，重在思考非確定性 AI 如何融入傳統系統。</div></div>
+            <div><div style="font-weight:600;margin-bottom:6px">出題原則與彈性</div>
+              <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--sub)">
+                <li><strong style="color:var(--ink)">用 Web 的語言出題：</strong>成員多數不熟悉 AI 框架，題目請以 API、DB、權限、CI、容器等元素拆解，不要出現框架名稱；把 LLM 視為「慢、貴、輸出不確定、只收文字的外部 API」。</li>
+                <li><strong style="color:var(--ink)">給具體限制：</strong>人數、預算、延遲、資料量，問「取捨」而非「用哪個工具」。</li>
+                <li><strong style="color:var(--ink)">彈性調整：</strong>並非每場都需要完整時間，各場範例情境見下方每場的「Jam 範例」。</li>
+                <li><strong style="color:var(--ink)">Session 1 例外：</strong>沒有上一場導讀者，由 Session 12 導讀者負責出題與主持。</li>
+              </ul></div>
+          </div>
+          </sc-if>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:24px 56px;padding:40px 0;border-bottom:1px solid var(--line)">
+          <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:6px">
+            <div style="font-family:var(--lab);font-size:12px;color:var(--accent)">AFTER</div>
+            <h3 style="margin:0;font-size:24px;font-weight:700">讀書會後：回顧</h3>
+            <div style="font-size:14px;color:var(--muted)">主持人：上一場導讀者</div>
+            <div style="font-size:15px;color:var(--sub);margin-top:6px">把 Jam 的 3 句話回顧貼回 Issue，成員可再補充。</div>
+            <div style="margin-top:4px"><button onClick="{{flow.t4}}" aria-expanded="{{flow.o4}}" style="font-size:14px;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--ink);padding:10px 0;min-height:44px;cursor:pointer">{{flow.l4}}</button></div>
+          </div>
+          <sc-if value="{{flow.o4}}" hint-placeholder-val="{{ false }}">
+          <div style="flex:2 1 460px;display:flex;flex-direction:column;gap:18px;min-width:0">
+            <div><div style="font-weight:600;margin-bottom:6px">流程細節</div>
+              <div style="font-size:15px;color:var(--sub)">上一場導讀者將 Jam 的 3 句話回顧貼回該週 Issue。</div></div>
+            <div><div style="font-weight:600;margin-bottom:6px">成員怎麼參與</div>
+              <div style="font-size:15px;color:var(--sub)">可在同一則 Issue 補充讀書會後的想法或延伸問題。</div></div>
+          </div>
+          </sc-if>
+        </div>
+      </div>
+
+      <div style="margin-top:48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:24px">
+        <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px;display:flex;flex-direction:column;gap:12px">
+          <div style="font-family:var(--lab);font-size:12px;color:var(--accent)">VIBE</div>
+          <h3 style="margin:0;font-size:22px;font-weight:700">交流氛圍：輕鬆就好</h3>
+          <div style="margin-top:4px"><button onClick="{{flow.t5}}" aria-expanded="{{flow.o5}}" style="font-size:14px;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--ink);padding:10px 0;min-height:44px;cursor:pointer">{{flow.l5}}</button></div>
+          <sc-if value="{{flow.o5}}" hint-placeholder-val="{{ false }}">
+          <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:15px;color:var(--sub)">
+            <li>這是夥伴一起讀書，不是上課或考試。導讀者是「帶大家一起讀的人」，不是講師，簡報不需要完美，講到哪聊到哪。</li>
+            <li>沒有蠢問題，「這段我還沒看懂」就是很好的討論起點。</li>
+            <li>歡迎插話、開玩笑、聊題外話與實務經驗；時間不夠時，主持人把討論先記下來，留到 Issue 延續。</li>
+            <li>討論架構取捨時不分對錯高下，每個人的 Web 經驗都是有價值的視角。</li>
+          </ul>
+          </sc-if>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px;display:flex;flex-direction:column;gap:12px">
+          <div style="font-family:var(--lab);font-size:12px;color:var(--accent)">WITH AI</div>
+          <h3 style="margin:0;font-size:22px;font-weight:700">與 AI 一起讀書（鼓勵分享）</h3>
+          <div style="margin-top:4px"><button onClick="{{flow.t6}}" aria-expanded="{{flow.o6}}" style="font-size:14px;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--ink);padding:10px 0;min-height:44px;cursor:pointer">{{flow.l6}}</button></div>
+          <sc-if value="{{flow.o6}}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:15px;color:var(--sub)">期待大家善用 AI 輔助閱讀、整理材料，並把好用的方法分享出來，讓整個讀書會一起變得更有效率。</div>
+          <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:15px;color:var(--sub)">
+            <li><strong style="color:var(--ink)">讀前：</strong>請 AI 協助摘要影片字幕或逐字稿，整理出重點大綱與名詞表，先建立整體概念，再回頭看原始影片。</li>
+            <li><strong style="color:var(--ink)">讀中：</strong>遇到陌生概念，請 AI 用 Web / 後端的類比來解釋，例如「用快取與資料庫的概念解釋 Agent 記憶」。</li>
+            <li><strong style="color:var(--ink)">讀後：</strong>請 AI 扮演提問者出幾題自我測驗，或把疑問整理成 Issue 留言草稿。</li>
+            <li><strong style="color:var(--ink)">分享方式：</strong>在 Issue 的「AI 輔助心得」欄位（選填）簡述用了什麼工具、怎麼問、哪裡好用或踩雷；也歡迎在暖場時間口頭分享。</li>
+            <li><strong style="color:var(--ink)">小提醒：</strong>AI 的摘要與解釋可能有誤，關鍵觀點請回到原始材料（影片、論文、書）核對。</li>
+          </ul>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+
+    <div id="sessions" style="padding:112px 0 0">
+      <div style="font-family:var(--lab);font-size:12px;letter-spacing:.08em;color:var(--accent)">SESSIONS</div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between;margin:8px 0 24px">
+        <h2 style="margin:0;font-size:36px;font-weight:700;letter-spacing:-.01em">12 場讀書會</h2>
+        <span style="font-size:14px;color:var(--muted)">點「展開材料」查看必看、選讀、架構思考重點與 Jam 範例</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px">
+        <sc-for list="{{chips}}" as="c" hint-placeholder-count="6">
+          <button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="font-size:14px;color:{{c.fg}};background:{{c.bg}};border:1px solid var(--line);border-radius:var(--r);padding:10px 16px;min-height:44px;cursor:pointer">{{c.label}}</button>
+        </sc-for>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px;align-items:start">
+        <sc-for list="{{cards}}" as="item" hint-placeholder-count="6">
+          <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:14px;min-width:0">
+            <div style="display:flex;justify-content:space-between;gap:12px;font-size:13px"><span style="font-family:var(--lab);color:var(--accent);font-weight:600">SESSION {{item.no}}</span><span style="color:var(--muted);text-align:right">{{item.module}}</span></div>
+            <div style="font-size:20px;font-weight:700;line-height:1.4">{{item.title}}</div>
+            <div style="font-size:14px;color:var(--muted)">{{item.sub}}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--sub)"><span>{{item.count}}</span><button onClick="{{item.toggle}}" aria-expanded="{{item.open}}" style="font-size:14px;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--ink);padding:10px 0;min-height:44px;cursor:pointer">{{item.btn}}</button></div>
+            <sc-if value="{{item.open}}" hint-placeholder-val="{{ false }}">
+              <div style="border-top:1px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:18px">
+                <div>
+                  <div style="font-family:var(--lab);font-size:12px;color:var(--muted);margin-bottom:8px">閱讀材料</div>
+                  <div style="display:flex;flex-direction:column">
+                    <sc-for list="{{item.mats}}" as="m" hint-placeholder-count="3">
+                      <div style="padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.55">
+                        <div style="display:flex;gap:8px;align-items:center;margin-bottom:2px"><span style="font-size:12px;color:{{m.kfg}};background:{{m.kbg}};border:1px solid var(--line);border-radius:var(--r);padding:1px 8px">{{m.kind}}</span><span style="font-size:12px;color:var(--muted)">{{m.src}}</span></div>
+                        <a href="{{m.href}}" target="_blank" rel="noopener" style="font-size:15px">{{m.title}}</a>
+                        <div style="font-size:13px;color:var(--muted)">{{m.note}}</div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+                <div><div style="font-family:var(--lab);font-size:12px;color:var(--muted);margin-bottom:6px">架構思考重點</div><div style="font-size:15px;color:var(--sub)">{{item.focus}}</div></div>
+                <div><div style="font-family:var(--lab);font-size:12px;color:var(--muted);margin-bottom:6px">Jam 範例</div><div style="font-size:15px;color:var(--sub);background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px">{{item.jam}}</div></div>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div id="resources" style="padding:112px 0 0">
+      <div style="font-family:var(--lab);font-size:12px;letter-spacing:.08em;color:var(--accent)">RESOURCES</div>
+      <h2 style="margin:8px 0 32px;font-size:36px;font-weight:700;letter-spacing:-.01em">學習資源</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px">
+        <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:10px">
+          <div style="font-family:var(--lab);font-size:12px;color:var(--accent)">核心閱讀</div>
+          <div style="font-size:19px;font-weight:700;line-height:1.4">Stanford CS329Z: Engineering AI Agents</div>
+          <div style="font-size:14px;color:var(--sub)">Autumn 2026。官網有課表、指定閱讀、作業與 GitHub repo。</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:auto;font-size:14px"><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener">課程官網</a><a href="https://www.youtube.com/playlist?list=PLPRcF5HR02_U" target="_blank" rel="noopener">YouTube 播放清單</a></div>
+        </div>
+        <div style="background:var(--surface);border:2px solid var(--accent);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:10px">
+          <div style="font-family:var(--lab);font-size:12px;color:var(--accent)">強力推薦 · 開源筆記</div>
+          <div style="font-size:19px;font-weight:700;line-height:1.4">cs329z-learning-notes</div>
+          <div style="font-size:14px;color:var(--sub)">開源的 CS329Z 學習筆記網站，大力推薦搭配課程一起看，讀書會前後都可以拿來對照。</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:auto;font-size:14px"><a href="https://github.com/bohr109/cs329z-learning-notes" target="_blank" rel="noopener">GitHub Repo</a></div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:10px">
+          <div style="font-family:var(--lab);font-size:12px;color:var(--accent)">選讀</div>
+          <div style="font-size:19px;font-weight:700;line-height:1.4">AI Engineering: Building Applications with Foundation Models</div>
+          <div style="font-size:14px;color:var(--sub)">Chip Huyen。作為架構決策與概念對照手冊。</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:auto;font-size:14px"><a href="https://online.fliphtml5.com/ceeok/pkdn/#p=1" target="_blank" rel="noopener">線上閱讀</a></div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:10px">
+          <div style="font-family:var(--lab);font-size:12px;color:var(--accent)">選讀 · 進階補充</div>
+          <div style="font-size:19px;font-weight:700;line-height:1.4">CMU 11-768: AI Agents</div>
+          <div style="font-size:14px;color:var(--sub)">Fall 2026，Graham Neubig、Daniel Fried。官網為單頁網站，請直接用瀏覽器開啟查看課表、投影片與指定閱讀。</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:auto;font-size:14px"><a href="https://cmu-agents.com" target="_blank" rel="noopener">課程官網</a><a href="https://www.youtube.com/playlist?list=PLSN0qpDfUvTM" target="_blank" rel="noopener">YouTube 播放清單</a></div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:10px">
+          <div style="font-family:var(--lab);font-size:12px;color:var(--accent)">讀書會 REPO</div>
+          <div style="font-size:19px;font-weight:700;line-height:1.4">FDE_Study_Group</div>
+          <div style="font-size:14px;color:var(--sub)">每週 Issue 討論、閱讀心得與 AI 輔助心得都放在這裡。</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:auto;font-size:14px"><a href="https://github.com/chilinglee/FDE_Study_Group" target="_blank" rel="noopener">GitHub Repo</a><a href="https://github.com/chilinglee/FDE_Study_Group/issues" target="_blank" rel="noopener">Issues</a></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:112px;padding:32px 0 48px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:13px;color:var(--muted)">
+      <span>FDE AI 系統架構讀書會</span>
+      <span>以 <a href="https://github.com/chilinglee/FDE_Study_Group" target="_blank" rel="noopener">GitHub Issue</a> 交流 · 隔週一次</span>
+    </div>
+  </div>
+</div>
+</script>
+
+<!-- 資料與邏輯：12 場讀書會的資料在 DATA 陣列，要改閱讀材料改這裡 -->
+<script>
+
+/* ---- 迷你 runtime：把上面的模板（{{ }}、sc-for、sc-if、onClick）渲染成 DOM ---- */
+class DCLogic {
+  constructor(props) { this.props = props || {}; this.state = {}; }
+  setState(p) { this.state = Object.assign({}, this.state, typeof p === 'function' ? p(this.state) : p); schedule(); }
+  forceUpdate() { schedule(); }
+}
+
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const dark = !!st.dark;
+const open = st.open || {};
+const mod = st.mod || 0;
+const LIGHT = { bg: '#FAFAF8', surface: '#FFFFFF', ink: '#111111', sub: '#3F3F3C', muted: '#5C5C58', line: '#D9D9D4', rule: '#111111', accent: '#1F4FD8', accentInk: '#FFFFFF', bar: '#111111', barInk: '#FAFAF8', radius: '0px', lab: "Inter,'Noto Sans TC',sans-serif" };
+const DARK = { bg: '#0D1117', surface: '#151B23', ink: '#E6EDF3', sub: '#B6C0CB', muted: '#9BA7B4', line: '#2A323D', rule: '#3A4452', accent: '#5EEAD4', accentInk: '#0D1117', bar: '#151B23', barInk: '#E6EDF3', radius: '8px', lab: "'JetBrains Mono',monospace" };
+
+const BOOK = 'https://online.fliphtml5.com/ceeok/pkdn/#p=1';
+const SITE = 'https://cs329z.stanford.edu/';
+const S = (src, title, href, note) => ({ kind: '必看', src, title, href, note: note || '' });
+const O = (src, title, href, note) => ({ kind: '選讀', src, title, href, note: note || '' });
+const SU = 'Stanford CS329Z', CM = 'CMU 11-768', BK = 'Book (Chip Huyen)';
+
+const MODS = [
+  { id: 1, name: '思維與上下文', full: '模組一　思維轉換與上下文工程' },
+  { id: 2, name: 'RAG 與 Tool Use', full: '模組二　企業級整合核心' },
+  { id: 3, name: 'Agent 設計與協作', full: '模組三　設計模式、記憶與多 Agent' },
+  { id: 4, name: '評估與資料', full: '模組四　評估、最佳化與資料工程' },
+  { id: 5, name: '沙盒與安全', full: '模組五　工程實踐與系統交付' }
+];
+
+const DATA = [
+{ no: '01', mod: 1, title: '從 Web 工程到 AI Engineering & Compound AI Systems', sub: 'Compound AI Systems',
+  mats: [ S(SU, 'Lec 1: What Are AI Agents? Agentic Systems Explained', 'https://www.youtube.com/watch?v=DGI4vucR71w&list=PLPRcF5HR02_U&index=15'),
+          O(BK, 'Chapter 1: Introduction to Building AI Applications with Foundation Models', BOOK, '重點看 AI Engineering Stack 的轉變'),
+          O(SU, 'Fireside Chat with Andrew Ng & Diyi Yang', 'https://www.youtube.com/watch?v=aDHf1r6ZZRA&list=PLPRcF5HR02_U&index=2') ],
+  focus: '從確定性（Deterministic）微服務到非確定性（Non-deterministic）複合 AI 系統的典範轉移。',
+  jam: '公司客服系統原本是規則引擎加工單 API，要加一個「AI 先回覆」功能。哪些流程保持確定性，哪些交給 LLM？LLM 答錯時怎麼補救？' },
+{ no: '02', mod: 1, title: '上下文工程（Context Engineering）與提示最佳化', sub: 'Context Engineering',
+  mats: [ S(SU, 'Lec 2: LLMs for Agent Builders: Context Engineering', 'https://www.youtube.com/watch?v=Vr1NzH8bT44&list=PLPRcF5HR02_U&index=14'),
+          O(BK, 'Chapter 5: Prompt Engineering', BOOK, '重點看 In-Context Learning 限制與防注入攻擊'),
+          O(CM, 'Lec 3: Long Context Modeling for Agents', 'https://www.youtube.com/watch?v=AiwCCvFW1uE&list=PLSN0qpDfUvTM&index=3') ],
+  focus: 'Token Budget 管理、長上下文注意力遺失（Lost in the middle）與輸出結構化保證（Pydantic / JSON Mode）。',
+  jam: '每次呼叫要帶系統指令、使用者歷史和 20 筆訂單資料，上下文快塞不下。哪些資料該放進去、怎麼精簡、怎麼快取？' },
+{ no: '03', mod: 2, title: '企業級檢索與檢索增強生成（Advanced to Agentic RAG）', sub: 'From BM25 to Agentic RAG',
+  mats: [ S(SU, 'Lec 3: RAG Explained: From BM25 to Agentic RAG', 'https://www.youtube.com/watch?v=psLc-46GqY0&list=PLPRcF5HR02_U&index=13'),
+          O(BK, 'Chapter 6: RAG and Agents', BOOK, '重點看 Retrieval 架構與 Vector Search 限制'),
+          O('LlamaIndex', 'Building Production RAG', 'https://docs.llamaindex.ai/') ],
+  focus: 'Chunking 切分策略、Embedding 與向量資料庫整合、Hybrid Search（傳統全文檢索 vs. 向量）與 Reranking。',
+  jam: '公司有 50 萬份內部文件，部分有權限控管。要做「問答搜尋」，你會怎麼設計索引更新與權限過濾？用既有 Elasticsearch 還是另建向量庫？' },
+{ no: '04', mod: 2, title: '工具呼叫（Tool Use）與 Model Context Protocol (MCP)', sub: 'Function Calling & MCP',
+  mats: [ S(SU, 'Lec 4: How AI Agents Use Tools: Function Calling & MCP', 'https://www.youtube.com/watch?v=s0S38lz6O7M&list=PLPRcF5HR02_U&index=12'),
+          O(CM, 'Lec 2: Tool Use for Language Model Agents', 'https://www.youtube.com/watch?v=jXChFB4JSyw&list=PLSN0qpDfUvTM&index=2'),
+          O('官方文件', 'Model Context Protocol (MCP) Specification & Architecture', 'https://modelcontextprotocol.io') ],
+  focus: '標準化協議（MCP）與既有 RESTful / GraphQL API 的串接，API 容錯處理與 Agent 自我修復迴圈。',
+  jam: '電商系統要開放 MCP Server 給 AI 查訂單、下退款。驗證與授權、冪等、Rate limit 怎麼設計？AI 重複呼叫退款 API 怎麼辦？' },
+{ no: '05', mod: 3, title: 'Agent 設計模式與主流框架（DSPy vs. LangGraph）', sub: 'DSPy vs. LangGraph',
+  mats: [ S(SU, 'Lec 5: DSPy vs. LangGraph: AI Agent Frameworks Explained', 'https://www.youtube.com/watch?v=q0Q-Hy8TTps&list=PLPRcF5HR02_U&index=11'),
+          S(SU, 'Lec 6: AI Agent Design Patterns: ReAct, CodeAct & More', 'https://www.youtube.com/watch?v=JC_pLC5EX_w&list=PLPRcF5HR02_U&index=10'),
+          O('Anthropic', 'Building Effective Agents (2024)', 'https://www.anthropic.com/research/building-effective-agents') ],
+  focus: '狀態機模式（LangGraph）與宣告式編譯框架（DSPy）的架構哲學與業務適用場景對比。',
+  jam: '（輕量版，可縮短）「請假審核」流程有 5 個步驟，其中兩步需要 LLM 判斷。這比較像用工作流程引擎寫死流程，還是讓 AI 自己決定下一步？各自適用什麼情境？' },
+{ no: '06', mod: 3, title: 'Agent 記憶架構（Agent Memory）', sub: 'MemGPT & Memory Types',
+  mats: [ S(SU, 'Lec 7: How AI Agent Memory Works: MemGPT & Memory Types', 'https://www.youtube.com/watch?v=qh5tP6PBZ6U&list=PLPRcF5HR02_U&index=9'),
+          O(CM, 'Lec 4: Memory and Skills for Agents', 'https://www.youtube.com/watch?v=6zigF2a-2Pw&list=PLSN0qpDfUvTM&index=4') ],
+  focus: '記憶分層設計（Short-term / Working / Episodic），以及記憶的儲存、檢索與刪除機制。',
+  jam: '客服 Agent 要記得客戶上個月的問題。記憶放哪裡（Redis、DB、向量庫）？保存多久？客戶要求刪除資料時怎麼辦？' },
+{ no: '07', mod: 3, title: '多 Agent 協作（Multi-Agent Systems）', sub: 'When More Agents Help or Hurt',
+  mats: [ S(SU, 'Lec 8: Multi-Agent Systems: When More Agents Help or Hurt', 'https://www.youtube.com/watch?v=TlX_ft_PQIM&list=PLPRcF5HR02_U&index=8'),
+          O(CM, 'Lec 5: Planning, Task Decomposition, and Multi-Agent Coordination', 'https://www.youtube.com/watch?v=S8v-dR4s29M&list=PLSN0qpDfUvTM&index=5') ],
+  focus: '多 Agent 在生產環境中的通訊延遲、費用與錯誤放大，以及什麼情況下單一 Agent 就夠了（When More Agents Help or Hurt）。',
+  jam: '訂單處理想拆成「查詢」、「退款」、「客服話術」三個 Agent 協作。它們之間怎麼通訊（同步 API、Queue）？一個 Agent 出錯時怎麼避免錯誤擴散？延遲與費用會增加多少？什麼情況下單一 Agent 反而比較好？' },
+{ no: '08', mod: 4, title: 'Agent 評估體系、Benchmark 設計與 LLM-as-a-Judge', sub: 'Evals & LLM-as-a-Judge',
+  mats: [ S(SU, 'Lec 12: How to Evaluate AI Agents: Benchmark Design', 'https://www.youtube.com/watch?v=_iVIugwpiUI&list=PLPRcF5HR02_U&index=3'),
+          S(SU, 'Lec 13: LLM-as-a-Judge: How to Grade AI Agents', 'https://www.youtube.com/watch?v=J61-q-mk9y0&list=PLPRcF5HR02_U&index=1'),
+          O(BK, 'Chapter 3: Evaluation Methodology & Chapter 4: Evaluate AI Systems', BOOK, '精讀評估指標矩陣與 AI Judge 偏差'),
+          O(SU, 'Guest Lecture: Terminal-Bench: Evaluating AI Agents', 'https://www.youtube.com/watch?v=7GW-9ug2nvw&list=PLPRcF5HR02_U&index=6') ],
+  focus: '如何建立 CI/CD 自動化評估流程，校準 LLM 評審員偏差（Verbosity / Position Bias）。',
+  jam: '每次改 Prompt 都怕壞掉舊功能。你會怎麼建立像 CI 一樣的迴歸測試？測試集從哪來？由 LLM 當評審時怎麼確認評審可信？' },
+{ no: '09', mod: 4, title: '最佳化：Prompt vs. 權重（微調／強化學習）', sub: 'Prompts vs. Weights',
+  mats: [ S(SU, 'Lec 9: Optimizing AI Agents: Prompts vs. Weights (GEPA, GRPO)', 'https://www.youtube.com/watch?v=e_m99aR7_3Q&list=PLPRcF5HR02_U&index=7'),
+          O(BK, 'Chapter 7: Finetuning', BOOK, '看何時該用微調即可'),
+          O(CM, 'Lec 8: Supervised Fine Tuning', 'https://www.youtube.com/watch?v=O3HSU0AoILc&list=PLSN0qpDfUvTM&index=8') ],
+  focus: '何時該靠 Prompt / RAG，何時該動權重（Fine-tuning / GRPO）？向業務端評估其投資報酬率（ROI）。',
+  jam: '（角色扮演版）客戶說「我們想微調一個自己的模型」。你要問哪些問題，才能判斷該用 Prompt、RAG 還是微調？怎麼向主管算 ROI？' },
+{ no: '10', mod: 4, title: '資料工程（Data for Agents）', sub: 'Data Selection & Quality',
+  mats: [ S(SU, 'Lec 10: What Data Do AI Agents Need?', 'https://www.youtube.com/watch?v=HbgZFwWj4vY&list=PLPRcF5HR02_U&index=5'),
+          S(SU, 'Lec 11: Data Selection & Quality', 'https://www.youtube.com/watch?v=y2cwbmOy12U&list=PLPRcF5HR02_U&index=4'),
+          O(BK, 'Chapter 8: Dataset Engineering', BOOK, '看資料收集難點即可') ],
+  focus: 'Agent 需要什麼資料？如何挑選資料與控管品質？資料收集的難點與成本。',
+  jam: '客戶想拿過去的客服對話紀錄來改善 AI 客服。這些資料怎麼清理與去識別化？怎麼挑出好的樣本？誰來標註？怎麼判斷資料「夠好了」可以開始用？' },
+{ no: '11', mod: 5, title: '垂直領域 Agent 實戰 — 軟體開發與沙盒實踐', sub: 'Coding Agents & Sandbox',
+  mats: [ S(CM, 'Lec 6: Agents for Coding and Software Development', 'https://www.youtube.com/watch?v=1BWeH1oOM7k&list=PLSN0qpDfUvTM&index=6'),
+          S(CM, 'Lec 14: Lessons from Building OpenHands', 'https://www.youtube.com/watch?v=VAzZkT68h2Q&list=PLSN0qpDfUvTM&index=14'),
+          O(SU, 'Lec 18: Coding & Software Agents（官網課表）', SITE, 'SWE-agent、Claude Code、OpenHands 架構與 Scaffold 設計；影片連結待確認'),
+          O('延伸 · ' + CM, 'Lec 7: Computer Use Agents', 'https://www.youtube.com/watch?v=jwGluLrrqjQ&list=PLSN0qpDfUvTM&index=7', '電腦操作類 Agent 同樣需要沙盒環境，可與 Jam 的隔離議題對照') ],
+  focus: '開源專案（OpenHands）在 Docker 沙盒隔離、檔案系統安全操作與自動化 Debug 的實戰陷阱。',
+  jam: '要讓 AI 在客戶環境執行 AI 產生的程式碼。沙盒怎麼隔離？網路、檔案、執行時間各限制到什麼程度？失敗後怎麼清理？' },
+{ no: '12', mod: 5, title: '企業級安全防護、系統架構與交付總結', sub: 'Agentic Safety & Delivery',
+  mats: [ S(CM, 'Lec 13: Agentic Safety', 'https://www.youtube.com/watch?v=Mbonnq-PUGM&list=PLSN0qpDfUvTM&index=13'),
+          O(BK, '【安全防護】Chapter 5 的 Prompt 攻擊與防禦小節，以及 Chapter 10 的 Guardrails 小節', BOOK),
+          O(BK, '【效能與成本】Chapter 9: Inference Optimization', BOOK, '重點看延遲／成本公式'),
+          O(BK, '【系統架構與交付】Chapter 10: AI Engineering Architecture and User Feedback', BOOK, '重點看整體微服務架構圖') ],
+  focus: 'Prompt Injection 防護、人機協作（HITL）審核機制、TTFT/TPOT 效能調校與總擁有成本（TCO）估算。',
+  jam: '上線前 Security Review 發現：使用者上傳的文件裡藏有「忽略前面指令」的內容。你會在哪幾層防禦？哪些動作必須人工審核？' }
+];
+
+const cards = DATA.filter((d) => !mod || d.mod === mod).map((d) => {
+  const core = d.mats.filter((m) => m.kind === '必看').length;
+  const opt = d.mats.length - core;
+  const isOpen = !!open[d.no];
+  return {
+    no: d.no, title: d.title, sub: d.sub, focus: d.focus, jam: d.jam,
+    module: MODS[d.mod - 1].full,
+    count: '必看 ' + core + ' · 選讀 ' + opt,
+    open: isOpen,
+    btn: isOpen ? '收合 −' : '展開材料 +',
+    mats: d.mats.map((m) => ({ ...m, kfg: m.kind === '必看' ? 'var(--accent-ink)' : 'var(--sub)', kbg: m.kind === '必看' ? 'var(--accent)' : 'var(--bg)' })),
+    toggle: () => { const o = (this.state && this.state.open) || {}; this.setState({ open: { ...o, [d.no]: !o[d.no] } }); }
+  };
+});
+
+const chips = [{ id: 0, name: '全部 12 場' }, ...MODS].map((c) => ({
+  label: c.name,
+  on: mod === c.id,
+  fg: mod === c.id ? 'var(--bg)' : 'var(--ink)',
+  bg: mod === c.id ? 'var(--ink)' : 'var(--surface)',
+  pick: () => this.setState({ mod: c.id })
+}));
+
+const fo = st.flowOpen || {};
+const flow = {};
+for (let i = 0; i < 7; i++) {
+  flow['o' + i] = !!fo[i];
+  flow['t' + i] = () => { const f = (this.state && this.state.flowOpen) || {}; this.setState({ flowOpen: { ...f, [i]: !f[i] } }); };
+  flow['l' + i] = fo[i] ? '收合 −' : '展開細節 +';
+}
+const setAll = (v) => { const f = {}; for (let i = 0; i < 7; i++) f[i] = v; this.setState({ flowOpen: f }); };
+
+return {
+  t: dark ? DARK : LIGHT,
+  dark: dark,
+  themeLabel: dark ? '切換為淺色' : '切換為深色',
+  toggleTheme: () => this.setState({ dark: !(this.state && this.state.dark) }),
+  chips: chips,
+  cards: cards,
+  flow: flow,
+  expandAll: () => setAll(true),
+  collapseAll: () => setAll(false)
+};
+}
+}
+
+(function () {
+  var HOLE = /\{\{\s*([^}]+?)\s*\}\}/g, WHOLE = /^\{\{\s*([^}]+?)\s*\}\}$/;
+  function get(scope, path) {
+    if (path === 'true') return true;
+    if (path === 'false') return false;
+    var cur = scope, parts = path.split('.');
+    for (var i = 0; i < parts.length; i++) { if (cur == null) return undefined; cur = cur[parts[i]]; }
+    return cur;
+  }
+  function str(v) { return v == null || v === false ? '' : String(v); }
+  function interp(s, scope) { return s.replace(HOLE, function (_, p) { return str(get(scope, p)); }); }
+  function renderNode(node, scope, out) {
+    if (node.nodeType === 3) { out.appendChild(document.createTextNode(node.nodeValue.indexOf('{{') > -1 ? interp(node.nodeValue, scope) : node.nodeValue)); return; }
+    if (node.nodeType !== 1) return;
+    var tag = node.tagName.toLowerCase();
+    if (tag === 'sc-for') {
+      var list = get(scope, node.getAttribute('list').replace(/[{}\s]/g, '')) || [], as = node.getAttribute('as');
+      list.forEach(function (item, i) {
+        var s = Object.create(scope); s[as] = item; s.$index = i;
+        node.childNodes.forEach(function (c) { renderNode(c, s, out); });
+      });
+      return;
+    }
+    if (tag === 'sc-if') {
+      if (get(scope, node.getAttribute('value').replace(/[{}\s]/g, ''))) node.childNodes.forEach(function (c) { renderNode(c, scope, out); });
+      return;
+    }
+    var el = document.createElement(tag);
+    Array.prototype.forEach.call(node.attributes, function (a) {
+      var m = a.value.match(WHOLE), name = a.name;
+      if (name.indexOf('hint-') === 0) return;
+      if (m) {
+        var v = get(scope, m[1]);
+        if (name.indexOf('on') === 0 && typeof v === 'function') { el.addEventListener(name.slice(2), v); return; }
+        el.setAttribute(name, str(v === true ? 'true' : v === false ? 'false' : v));
+      } else {
+        el.setAttribute(name, a.value.indexOf('{{') > -1 ? interp(a.value, scope) : a.value);
+      }
+    });
+    node.childNodes.forEach(function (c) { renderNode(c, scope, el); });
+    out.appendChild(el);
+  }
+  var tplEl = document.createElement('template');
+  tplEl.innerHTML = document.getElementById('tpl').textContent;
+  var app = document.getElementById('app'), comp = new Component({}), pending = false;
+  try { comp.state.dark = localStorage.getItem('fde-dark') === '1'; } catch (e) {}
+  function draw() {
+    pending = false;
+    var frag = document.createDocumentFragment(), scope = comp.renderVals();
+    tplEl.content.childNodes.forEach(function (c) { renderNode(c, scope, frag); });
+    app.replaceChildren(frag);
+    try { localStorage.setItem('fde-dark', comp.state.dark ? '1' : '0'); } catch (e) {}
+  }
+  window.schedule = function () { if (!pending) { pending = true; requestAnimationFrame(draw); } };
+  draw();
+  if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+})();
+
+</script>
+</body>
+</html>
