@@ -28,8 +28,8 @@ button{font-family:inherit}
       <a href="#top" style="font-weight:600;font-size:16px;text-decoration:none">FDE AI 系統架構讀書會</a>
       <div style="display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;font-size:14px">
         <a href="#about" style="text-decoration:none">關於</a>
-        <a href="#flow" style="text-decoration:none">運作方式</a>
         <a href="#sessions" style="text-decoration:none">12 場讀書會</a>
+        <a href="#flow" style="text-decoration:none">運作方式</a>
         <a href="#resources" style="text-decoration:none">學習資源</a>
         <a href="https://github.com/chilinglee/FDE_Study_Group" target="_blank" rel="noopener" style="text-decoration:none">GitHub</a>
         <button onClick="{{toggleTheme}}" aria-pressed="{{dark}}" style="font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 16px;min-height:44px;cursor:pointer">{{themeLabel}}</button>
@@ -61,6 +61,47 @@ button{font-family:inherit}
         <div style="border-top:1px solid var(--rule);padding-top:16px"><div style="font-weight:600;margin-bottom:8px">適合誰</div><div style="font-size:15px;color:var(--sub)">具備前後端工程背景，想轉型或拓展 Forward Deployed Engineer（FDE）與 AI Consultant 視野的夥伴。</div></div>
         <div style="border-top:1px solid var(--rule);padding-top:16px"><div style="font-weight:600;margin-bottom:8px">要聊什麼</div><div style="font-size:15px;color:var(--sub)">跳脫「單純呼叫 API」，以工程師熟悉的系統設計思維，探索複合式 AI 系統、Agentic Workflow、企業級 RAG / Tool / MCP 整合、評估體系（Evals）與生產級導入思維。</div></div>
         <div style="border-top:1px solid var(--rule);padding-top:16px"><div style="font-weight:600;margin-bottom:8px">怎麼讀</div><div style="font-size:15px;color:var(--sub)">以 Stanford CS329Z 為核心閱讀，搭配 Chip Huyen 的《AI Engineering》與 CMU 11-768 作為選讀，也推薦開源的 <a href="https://github.com/bohr109/cs329z-learning-notes" target="_blank" rel="noopener">cs329z-learning-notes</a> 學習筆記。每次先在 GitHub Issue 留下想法，再來現場交流。</div></div>
+      </div>
+    </div>
+
+    <div id="sessions" style="padding:112px 0 0">
+      <div style="font-family:var(--lab);font-size:12px;letter-spacing:.08em;color:var(--accent)">SESSIONS</div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between;margin:8px 0 24px">
+        <h2 style="margin:0;font-size:36px;font-weight:700;letter-spacing:-.01em">12 場讀書會</h2>
+        <span style="font-size:14px;color:var(--muted)">點「展開材料」查看必看、選讀、架構思考重點與 Jam 範例</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px">
+        <sc-for list="{{chips}}" as="c" hint-placeholder-count="6">
+          <button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="font-size:14px;color:{{c.fg}};background:{{c.bg}};border:1px solid var(--line);border-radius:var(--r);padding:10px 16px;min-height:44px;cursor:pointer">{{c.label}}</button>
+        </sc-for>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px;align-items:start">
+        <sc-for list="{{cards}}" as="item" hint-placeholder-count="6">
+          <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:14px;min-width:0">
+            <div style="display:flex;justify-content:space-between;gap:12px;font-size:13px"><span style="font-family:var(--lab);color:var(--accent);font-weight:600">SESSION {{item.no}}</span><span style="color:var(--muted);text-align:right">{{item.module}}</span></div>
+            <div style="font-size:20px;font-weight:700;line-height:1.4">{{item.title}}</div>
+            <div style="font-size:14px;color:var(--muted)">{{item.sub}}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--sub)"><span>{{item.count}}</span><button onClick="{{item.toggle}}" aria-expanded="{{item.open}}" style="font-size:14px;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--ink);padding:10px 0;min-height:44px;cursor:pointer">{{item.btn}}</button></div>
+            <sc-if value="{{item.open}}" hint-placeholder-val="{{ false }}">
+              <div style="border-top:1px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:18px">
+                <div>
+                  <div style="font-family:var(--lab);font-size:12px;color:var(--muted);margin-bottom:8px">閱讀材料</div>
+                  <div style="display:flex;flex-direction:column">
+                    <sc-for list="{{item.mats}}" as="m" hint-placeholder-count="3">
+                      <div style="padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.55">
+                        <div style="display:flex;gap:8px;align-items:center;margin-bottom:2px"><span style="font-size:12px;color:{{m.kfg}};background:{{m.kbg}};border:1px solid var(--line);border-radius:var(--r);padding:1px 8px">{{m.kind}}</span><span style="font-size:12px;color:var(--muted)">{{m.src}}</span></div>
+                        <a href="{{m.href}}" target="_blank" rel="noopener" style="font-size:15px">{{m.title}}</a>
+                        <div style="font-size:13px;color:var(--muted)">{{m.note}}</div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+                <div><div style="font-family:var(--lab);font-size:12px;color:var(--muted);margin-bottom:6px">架構思考重點</div><div style="font-size:15px;color:var(--sub)">{{item.focus}}</div></div>
+                <div><div style="font-family:var(--lab);font-size:12px;color:var(--muted);margin-bottom:6px">Jam 範例</div><div style="font-size:15px;color:var(--sub);background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px">{{item.jam}}</div></div>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
       </div>
     </div>
 
@@ -228,47 +269,6 @@ button{font-family:inherit}
           </ul>
           </sc-if>
         </div>
-      </div>
-    </div>
-
-    <div id="sessions" style="padding:112px 0 0">
-      <div style="font-family:var(--lab);font-size:12px;letter-spacing:.08em;color:var(--accent)">SESSIONS</div>
-      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between;margin:8px 0 24px">
-        <h2 style="margin:0;font-size:36px;font-weight:700;letter-spacing:-.01em">12 場讀書會</h2>
-        <span style="font-size:14px;color:var(--muted)">點「展開材料」查看必看、選讀、架構思考重點與 Jam 範例</span>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px">
-        <sc-for list="{{chips}}" as="c" hint-placeholder-count="6">
-          <button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="font-size:14px;color:{{c.fg}};background:{{c.bg}};border:1px solid var(--line);border-radius:var(--r);padding:10px 16px;min-height:44px;cursor:pointer">{{c.label}}</button>
-        </sc-for>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px;align-items:start">
-        <sc-for list="{{cards}}" as="item" hint-placeholder-count="6">
-          <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:14px;min-width:0">
-            <div style="display:flex;justify-content:space-between;gap:12px;font-size:13px"><span style="font-family:var(--lab);color:var(--accent);font-weight:600">SESSION {{item.no}}</span><span style="color:var(--muted);text-align:right">{{item.module}}</span></div>
-            <div style="font-size:20px;font-weight:700;line-height:1.4">{{item.title}}</div>
-            <div style="font-size:14px;color:var(--muted)">{{item.sub}}</div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--sub)"><span>{{item.count}}</span><button onClick="{{item.toggle}}" aria-expanded="{{item.open}}" style="font-size:14px;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--ink);padding:10px 0;min-height:44px;cursor:pointer">{{item.btn}}</button></div>
-            <sc-if value="{{item.open}}" hint-placeholder-val="{{ false }}">
-              <div style="border-top:1px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:18px">
-                <div>
-                  <div style="font-family:var(--lab);font-size:12px;color:var(--muted);margin-bottom:8px">閱讀材料</div>
-                  <div style="display:flex;flex-direction:column">
-                    <sc-for list="{{item.mats}}" as="m" hint-placeholder-count="3">
-                      <div style="padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.55">
-                        <div style="display:flex;gap:8px;align-items:center;margin-bottom:2px"><span style="font-size:12px;color:{{m.kfg}};background:{{m.kbg}};border:1px solid var(--line);border-radius:var(--r);padding:1px 8px">{{m.kind}}</span><span style="font-size:12px;color:var(--muted)">{{m.src}}</span></div>
-                        <a href="{{m.href}}" target="_blank" rel="noopener" style="font-size:15px">{{m.title}}</a>
-                        <div style="font-size:13px;color:var(--muted)">{{m.note}}</div>
-                      </div>
-                    </sc-for>
-                  </div>
-                </div>
-                <div><div style="font-family:var(--lab);font-size:12px;color:var(--muted);margin-bottom:6px">架構思考重點</div><div style="font-size:15px;color:var(--sub)">{{item.focus}}</div></div>
-                <div><div style="font-family:var(--lab);font-size:12px;color:var(--muted);margin-bottom:6px">Jam 範例</div><div style="font-size:15px;color:var(--sub);background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px">{{item.jam}}</div></div>
-              </div>
-            </sc-if>
-          </div>
-        </sc-for>
       </div>
     </div>
 
